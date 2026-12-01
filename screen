@@ -1,0 +1,54 @@
+#!/bin/bash
+
+echo 'stop using screen, tmux is better.'
+sleep 3
+
+# handle all arguments provided
+while getopts ':S::r::ls' flag; do
+    case "$flag" in
+        S)
+            if [[ -n "$OPTARG" ]]; then
+                tmux new-session -s "$OPTARG"
+            else
+                tmux new-session
+            fi
+            echo "tmux new -s $OPTARG"
+            exit 0
+            ;;
+        r)
+            if [[ -n "$OPTARG" ]]; then
+                tmux attach-session -t "$OPTARG"
+            else
+                tmux attach-session
+            fi
+            echo "tmux attach -t $OPTARG"
+            exit 0
+            ;;
+        :)
+            # start or resume without value
+            if [[ "$OPTARG" = "S" ]]; then
+                tmux new-session
+                echo "tmux new"
+            elif [[ "$OPTARG" = "r" ]]; then
+                tmux attach-session
+                echo "tmux attach"
+            fi
+            exit 0
+            ;;
+        l)
+            tmux ls
+            echo "tmux ls"
+            exit 0
+            ;;
+        s)
+            tmux ls
+            echo "tmux ls"
+            exit 0
+            ;;
+        *)
+            echo "unknown option '$flag'"
+            exit 1
+            ;;
+    esac
+done
+shift "$((OPTIND-1))"
